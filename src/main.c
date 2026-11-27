@@ -4,11 +4,11 @@
 #include "renderer.h"
 #include "scene.h"
 #include "config.h"
+#include "defs.h"
 #include <stdio.h>
 
-#ifndef PI
-#define PI 3.14159265358979323846
-#endif
+
+void raycast_render(struct Scene* s);
 
 int main(int argc, char **argv) {
     if (argc != 2) {
@@ -17,6 +17,12 @@ int main(int argc, char **argv) {
     }
 
     struct Scene s = load_scene_file(argv[1]);
+    raycast_render(&s);
+    free_scene(&s);
+    return 0;
+}
+
+void raycast_render(struct Scene* s) {
     RenderConfig rc = init_config();
     
     const Vec3 eye      = rc.cam_pos;
@@ -45,10 +51,10 @@ int main(int argc, char **argv) {
             struct Pixel *pixel = &img.pixels[(width - 1 - j) * width + i];
             const Collision c = first_scene_collision(
                 &viewport[j * width + i],
-                &s,
+                s,
                 NULL
             );
-            const struct Color col = s.colors[c.object_index];
+            const struct Color col = s->colors[c.object_index];
             pixel->r = col.r;
             pixel->g = col.g;
             pixel->b = col.b;
@@ -60,6 +66,4 @@ int main(int argc, char **argv) {
 
     printf("> Cleaning up and closing program\n");
     free_image(&img);
-    free_scene(&s);
-    return 0;
 }

@@ -1,8 +1,7 @@
 #include <stdlib.h>
 #include <math.h>
+#include "defs.h"
 #include "scene.h"
-
-const static float EPS = 1e-4f;
 
 void free_scene(struct Scene* s) {
     free(s->shapetypes);
