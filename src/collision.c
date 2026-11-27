@@ -23,12 +23,10 @@ Vec3 ray_sphere_intersection(const Ray *ray, const struct Sphere *sphere) {
     if (discriminant < 0.0f || a==0.0f ){
        return (Vec3){NAN, NAN, NAN};
     }
-    float t=(-b - sqrtf(discriminant)) / (2.0f * a); // Return the nearest intersection point
+    float d=sqrtf(discriminant);
+    float t=(-b - d) / (2.0f * a); // Return the nearest intersection point
     if(t<0){
-        t=(-b + sqrtf(discriminant)) / (2.0f * a);
-    }
-    if(t<0){
-        return (Vec3){NAN,NAN,NAN};
+        t=(-b + d) / (2.0f * a);
     }
     return vec3_add(ray->origin, vec3_mul(ray->direction, t));
 }
@@ -44,10 +42,7 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
     float tmp = 0.f;
 
     //Axe x
-    if(ray->direction.x == 0.0f){
-        if(ray->origin.x < box->low.x || ray->origin.x > box->high.x){
-            return (Vec3){NAN, NAN, NAN};
-        }
+    if (ray->direction.x == 0.0f) {
         tminx = -INFINITY;
         tmaxx = INFINITY;
     } else {
@@ -57,14 +52,11 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
             tmp   = tminx;
             tminx = tmaxx;
             tmaxx = tmp;
+            }
         }
-    }
-
+    
     // Axe y
     if (ray->direction.y == 0.0f) {
-        if (ray->origin.y < box->low.y || ray->origin.y > box->high.y)
-            return (Vec3){NAN, NAN, NAN};
-
         tminy = -INFINITY;
         tmaxy = INFINITY;
     } else {
@@ -80,9 +72,6 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
 
     //Axe z
     if (ray->direction.z == 0.0f) {
-        if (ray->origin.z < box->low.z || ray->origin.z > box->high.z)
-            return (Vec3){NAN, NAN, NAN};
-
         tminz = -INFINITY;
         tmaxz = INFINITY;
     } else {
@@ -128,7 +117,7 @@ Vec3 get_intersection(const Ray *r, const size_t o, const struct Scene *s) {
     return intersection;
 }
 
-Collision first_scene_collision(const Ray *ray, const struct Scene *scene) {
+Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float* distance) {
 
     // Initialize the result
     Collision result = {
@@ -156,7 +145,8 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene) {
         }
 
         Vec3 diff = vec3_sub(intersection, ray->origin);
-        float t = vec3_length_squared(diff);
+        
+        float t= vec3_length_squared(diff);
 
         // Keep the closest intersection
         if (t < t_min) {
@@ -164,6 +154,7 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene) {
             result.object_index = i;
             result.point = intersection;
         }
+        if(distance) *distance=t;
     }
 
     return result;
