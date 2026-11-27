@@ -45,7 +45,8 @@ int main(int argc, char **argv) {
             struct Pixel *pixel = &img.pixels[(width - 1 - j) * width + i];
             const Collision c = first_scene_collision(
                 &viewport[j * width + i],
-                &s
+                &s,
+                NULL
             );
             const struct Color col = s.colors[c.object_index];
             pixel->r = col.r;

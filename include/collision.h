@@ -15,6 +15,6 @@ Vec3 ray_sphere_intersection(const Ray *ray, const struct Sphere *sphere);
 
 Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box);
 
-Collision first_scene_collision(const Ray *ray, const struct Scene *scene);
+Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float* distance);
 
 #endif
