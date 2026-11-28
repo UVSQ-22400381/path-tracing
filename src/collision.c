@@ -154,7 +154,7 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float
             result.object_index = i;
             result.point = intersection;
         }
-        if(distance) *distance=t;
+        if(distance) *distance=sqrt(t);
     }
 
     return result;

@@ -1,7 +1,10 @@
 #include "ray.h"
 #include <math.h>
+#include <time.h>
+#include <stdlib.h>
 #include <stddef.h>
 
+//srand(time(NULL));
 
 Vec3 ray_direction(const Camera *cam, size_t i, size_t j, size_t width, size_t height, float fov) {
     
@@ -34,4 +37,26 @@ Vec3 ray_direction(const Camera *cam, size_t i, size_t j, size_t width, size_t h
 
     // Normalize the ray direction
     return vec3_normalize(vec3_sub(pixel, cam->position));
+}
+
+
+float rand_num(float min, float max){
+    return min +((float)rand()/(float)RAND_MAX)*(max-min);
+}
+
+Vec3 rand_vec(float min, float max){
+    Vec3 vec_rand;
+    vec_rand.x=rand_num(min, max);
+    vec_rand.y=rand_num(min, max);
+    vec_rand.z=rand_num(min, max);
+
+    return vec_rand;
+}
+
+Vec3 random_hemisphere( Vec3 normal){
+    Vec3 direction=rand_vec(-1.0f, 1.0f);
+    if(vec3_dot(direction,normal)<0.0f){
+        direction=vec3_mul(direction,-1);
+    } 
+    return vec3_normalize(direction);
 }
