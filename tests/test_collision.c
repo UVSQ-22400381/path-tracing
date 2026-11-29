@@ -83,8 +83,10 @@ void test_first_scene_collision_returns_closest_sphere(void)
         .direction = {1.0f, 0.0f, 0.0f}
     };
 
-    // Find the first collision.
-    Collision result = first_scene_collision(&ray, &scene);
+    float distance;/*c'est hamou qui a ajouter*/
+
+    Collision result = first_scene_collision(&ray, &scene, &distance/*c'est hamou qui a ajouter*/);
+
 
     // Check that the closest sphere was selected.
     TEST_ASSERT_EQUAL_INT(0, result.object_index);
@@ -93,6 +95,7 @@ void test_first_scene_collision_returns_closest_sphere(void)
     TEST_ASSERT_FLOAT_WITHIN(EPSILON, 4.0f, result.point.x);
     TEST_ASSERT_FLOAT_WITHIN(EPSILON, 0.0f, result.point.y);
     TEST_ASSERT_FLOAT_WITHIN(EPSILON, 0.0f, result.point.z);
+    TEST_ASSERT_FLOAT_WITHIN(EPSILON, 4.0f, distance);/*c'est hamou qui a ajouter*/
 }
 
 
@@ -124,8 +127,9 @@ void test_first_scene_collision_returns_box(void)
         .direction = {1.0f, 0.0f, 0.0f}
     };
 
+    float distance;/*c'est hamou qui a ajouter*/
     // Find the first collision.
-    Collision result = first_scene_collision(&ray, &scene);
+    Collision result = first_scene_collision(&ray, &scene, &distance /*c'est hamou qui a ajouter*/);
 
     // Check that the box was selected.
     TEST_ASSERT_EQUAL_INT(0, result.object_index);
@@ -134,4 +138,6 @@ void test_first_scene_collision_returns_box(void)
     TEST_ASSERT_FLOAT_WITHIN(EPSILON, 4.0f, result.point.x);
     TEST_ASSERT_FLOAT_WITHIN(EPSILON, 0.0f, result.point.y);
     TEST_ASSERT_FLOAT_WITHIN(EPSILON, 0.0f, result.point.z);
+    TEST_ASSERT_FLOAT_WITHIN(EPSILON, 4.0f, distance);//c'est hamou qui a ajouter 
 }
+

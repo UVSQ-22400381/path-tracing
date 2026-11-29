@@ -5,6 +5,7 @@
 #include "vec3.h"
 #include "raycast.h"
 
+
 typedef struct {
     Vec3 origin;
     Vec3 direction;
@@ -18,5 +19,7 @@ float random_num(float min, float max);
 Vec3 random_vec(float x, float y, float z);
 
 Vec3 random_hemisphere( Vec3 normal);
+
+Vec3 rand_uniform_hemi( Vec3 normal);
 
 #endif

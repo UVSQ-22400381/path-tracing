@@ -60,3 +60,34 @@ Vec3 random_hemisphere( Vec3 normal){
     } 
     return vec3_normalize(direction);
 }
+
+
+Vec3 rand_uniform_hemi( Vec3 normal){
+    float u= rand_num(0.0f, 1.0f);
+    float v= rand_num(0.0f, 1.0f);
+
+    float z=u;
+    float phi=2*(float)M_PI*v;
+    float r=sqrt(1.0f-z*z);
+    Vec3 local={ r * cosf(phi), r * sinf(phi), z};
+
+    Vec3 auxiliary;
+
+    if (fabsf(normal.z) < 0.999f)
+        auxiliary = (Vec3){0.0f, 0.0f, 1.0f};
+    else
+        auxiliary = (Vec3){0.0f, 1.0f, 0.0f};
+
+    Vec3 tangent = vec3_normalize(vec3_cross(auxiliary, normal));
+    Vec3 bitangent = vec3_cross(normal, tangent);
+
+    Vec3 direction = vec3_add(
+        vec3_add(
+            vec3_mul(tangent, local.x),
+            vec3_mul(bitangent, local.y)
+        ),
+        vec3_mul(normal, local.z)
+    );
+
+    return direction;
+}

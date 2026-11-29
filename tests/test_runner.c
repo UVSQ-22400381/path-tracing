@@ -28,6 +28,11 @@ extern void test_first_scene_collision_returns_box(void);
 
 extern void test_config_load(void);
 
+extern void test_estimate_constant(void);
+extern void test_random_direction_is_normalized(void);
+extern void test_estimate_cosine(void);
+
+
 void setUp(void) {}
 void tearDown(void) {}
 
@@ -69,6 +74,11 @@ int main(void) {
 
     // CONFIG
     RUN_TEST(test_config_load);
+
+    //MONTE CRALO
+    RUN_TEST(test_estimate_constant);
+    RUN_TEST(test_random_direction_is_normalized);
+    RUN_TEST(test_estimate_cosine);
 
     return UNITY_END();
 }

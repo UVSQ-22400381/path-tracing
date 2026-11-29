@@ -24,6 +24,8 @@ int main(int argc, char **argv) {
     const Camera *cam   = new_camera(eye, target);
     const float fov     = rc.fov * (PI / 180.0);
 
+    float distance;//c'est hamou qui a ajouter 
+
     const size_t width = rc.width;
     const size_t height = rc.height;
 
@@ -45,7 +47,8 @@ int main(int argc, char **argv) {
             struct Pixel *pixel = &img.pixels[(width - 1 - j) * width + i];
             const Collision c = first_scene_collision(
                 &viewport[j * width + i],
-                &s
+                &s,
+                &distance//c'est hamou qui a ajouter 
             );
             const struct Color col = s.colors[c.object_index];
             pixel->r = col.r;

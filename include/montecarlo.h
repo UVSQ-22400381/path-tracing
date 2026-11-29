@@ -4,9 +4,10 @@
 #include "vec3.h"
 #include "ray.h"
 
-#define PI 3.141593 ;
-#define sample 10000;
 
+
+
+float estimate(int sample, Vec3 normal,float (*evaluate)(Vec3 direction));
 
 
 
