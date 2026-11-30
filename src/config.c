@@ -21,6 +21,9 @@ static RenderConfig default_config(void) {
     .fov      = 60.0,
     .height   = 512,
     .width    = 512,
+    .spp      = 64,
+    .max_depth = 4,
+    .gamma    = 1.0f,
   };
 }
 
