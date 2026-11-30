@@ -63,3 +63,24 @@ void test_vec3_normalize(void) {
     TEST_ASSERT_EQUAL_FLOAT(0.0f, res_zero.y);
     TEST_ASSERT_EQUAL_FLOAT(0.0f, res_zero.z);
 }
+
+void test_vec3_angle_same_direction(void) {
+    Vec3 a = {1.0f, 0.0f, 0.0f};
+    Vec3 b = {2.0f, 0.0f, 0.0f};
+
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.0f, vec3_angle(a, b));
+}
+
+void test_vec3_angle_perpendicular(void) {
+    Vec3 a = {1.0f, 0.0f, 0.0f};
+    Vec3 b = {0.0f, 1.0f, 0.0f};
+
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, (float)M_PI / 2.0f, vec3_angle(a, b));
+}
+
+void test_vec3_angle_opposite_direction(void) {
+    Vec3 a = {1.0f, 0.0f, 0.0f};
+    Vec3 b = {-1.0f, 0.0f, 0.0f};
+
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, (float)M_PI, vec3_angle(a, b));
+}
