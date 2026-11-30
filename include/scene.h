@@ -30,11 +30,17 @@ struct Color {
     unsigned char r, g ,b;
 };
 
+struct Material {
+    Vec3 reflectance;
+    Vec3 emittance;
+};
+
 struct Scene {
     size_t n;
     union Shape *shapes;
     struct Color *colors;
     int *shapetypes;
+    struct Material *materials; 
 };
 
 struct Scene load_scene_file(char* path);

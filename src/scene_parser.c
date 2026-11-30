@@ -8,6 +8,7 @@ struct TempScene {
     union Shape *shapes;
     int *shapetypes;
     struct Color *colors;
+    struct Material *materials;
 
     size_t len;
 };
@@ -43,6 +44,20 @@ int init_temp(struct TempScene* tsc, size_t n) {
     }
     tsc->colors = mem;
 
+    mem = malloc(sizeof(struct Material) * n);
+    if (!mem) {
+        free(tsc->colors);
+        free(tsc->shapes);
+        free(tsc->shapetypes);
+        return -1;
+    }
+    tsc->materials = mem;
+
+    for (size_t k = 0; k < n; k++) {
+        tsc->materials[k].reflectance = (Vec3){0.8f, 0.8f, 0.8f};
+        tsc->materials[k].emittance   = (Vec3){0.0f, 0.0f, 0.0f};
+    }
+
     tsc->n = n;
     tsc->len = 0;
     return 0;
@@ -52,9 +67,12 @@ void free_temp(struct TempScene* tsc) {
     free(tsc->shapes);
     free(tsc->shapetypes);
     free(tsc->colors);
+    free(tsc->materials);
+
     tsc->shapes = NULL;
     tsc->shapetypes = NULL;
     tsc->colors = NULL;
+    tsc->materials = NULL;
     tsc->len = 0;
     tsc->n = 0;
 }
@@ -113,22 +131,31 @@ int add_obj(struct TempScene* tsc, char* obj) {
         ok = parse_sphere(&tsc->shapes[tsc->len].sphere, obj + 2);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_SPHERE;
-            if (has_color) tsc->colors[tsc->len] = col;
+            if (has_color) {
+                tsc->colors[tsc->len] = col;
+                tsc->materials[tsc->len].reflectance = (Vec3){
+                    col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
+                };
+            }
             ++tsc->len;
         }
     } else if (obj[0] == 'B') {
         ok = parse_aabb(&tsc->shapes[tsc->len].box, obj + 2);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_BOX;
-            if (has_color) tsc->colors[tsc->len] = col;
-            ++tsc->len;
+            if (has_color) {
+                tsc->colors[tsc->len] = col;
+                tsc->materials[tsc->len].reflectance = (Vec3){
+                    col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
+                };
+            }
         }
     }
 
     return ok;
 }
 
-#define EMPTY_SCENE (struct Scene){0, NULL, NULL, NULL}
+#define EMPTY_SCENE (struct Scene){0}
 
 struct Scene load_scene_file(char* path) {
     FILE *f = fopen(path, "r");
@@ -173,6 +200,7 @@ struct Scene load_scene_file(char* path) {
         .n = tsc.len,
         .shapetypes = tsc.shapetypes,
         .shapes = tsc.shapes,
-        .colors = tsc.colors
+        .colors = tsc.colors,
+        .materials = tsc.materials
     };
 }
