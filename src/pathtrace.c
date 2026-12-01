@@ -47,11 +47,36 @@ static struct Pixel to_pixel(Vec3 c, float gamma) {
     return (struct Pixel){out[0], out[1], out[2]};
 }
 
-struct Image render_path_traced(
-    const Camera *cam,
-    const struct Scene *scene,
-    const RenderConfig *rc
-) {
+Vec3 path_tracer(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
+    if(d==dmax){
+        return BLACK;
+    }
+    float* distance;
+    const Ray ray={e, r};
+    const Collision hit=first_scene_collision(&ray, S,distance );
+    if(hit.object_index==NULL){
+        return BLACK;
+    }
+    size_t o=hit.object_index;
+    Vec3 r_new=random_ray(hit.normal);
+    const float cos_theta = vec3_dot(r_new, hit.normal);
+
+    const Vec3 origin = hit.point;
+    const Vec3 c_i = trace_ray(origin, r_new, S, d + 1, dmax);
+
+    const struct Color col = S->colors[o];
+    const Vec3 reflectance = {col.r / 255.0f, col.g / 255.0f, col.b / 255.0f};
+    const Vec3 BRDF = vec3_mul(reflectance, cos_theta / PI_F);
+
+    const float p = 1.0f / (2.0f * PI_F);
+    const Vec3 c = vec3_add(vec3_mul(vec3_cross(c_i, BRDF), 1.0f / p), S->materials->emittance);
+
+    return c;
+
+}
+
+
+struct Image render_path_traced(const Camera *cam, const struct Scene *scene, const RenderConfig *rc) {
     const size_t width  = rc->width;
     const size_t height = rc->height;
     const size_t spp    = rc->spp > 0 ? rc->spp : 1;
@@ -62,31 +87,13 @@ struct Image render_path_traced(
     for (size_t i = 0; i < width; i++) {
         for (size_t j = 0; j < height; j++) {
 
+            const Vec3 r = ray_direction(cam, i, j, width, height, fov);
+
             Vec3 sum = BLACK;
-
             for (size_t s = 0; s < spp; s++) {
-
-                float rx = rand_num(0.0f, 1.0f);
-                float ry = rand_num(0.0f, 1.0f);
-                float px = (float)i + rx;
-                float py = (float)j + ry;
-
-                Vec3 r = ray_direction(
-                    cam, px, py, width, height, fov
-                );
-
-                Vec3 sample = trace_ray(
-                    cam->position,
-                    r,
-                    scene,
-                    0,
-                    (int)rc->max_depth
-                );
-
-                sum = vec3_add(sum, sample);
+                sum = vec3_add(sum, trace_ray(cam->position, r, scene, 0, (int)rc->max_depth));
             }
-
-            Vec3 mean = vec3_mul( sum, 1.0f / (float)spp );
+            const Vec3 mean = vec3_mul(sum, 1.0f / (float)spp);
 
             img.pixels[(height - 1 - j) * width + i] = to_pixel(mean, rc->gamma);
         }
