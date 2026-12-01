@@ -6,9 +6,6 @@
 #define PI_F  3.14159265358979f
 #define BLACK ((Vec3){0.0f, 0.0f, 0.0f})
 
-static float rand_signed(void) {
-    return 2.0f * ((float)rand() / (float)RAND_MAX) - 1.0f;
-}
 
 float rand_num(float min, float max)
 {
@@ -69,19 +66,15 @@ struct Image render_path_traced(
 
             for (size_t s = 0; s < spp; s++) {
 
-                // 1. Position aléatoire dans le pixel
                 float rx = rand_num(0.0f, 1.0f);
                 float ry = rand_num(0.0f, 1.0f);
-
                 float px = (float)i + rx;
                 float py = (float)j + ry;
 
-                // 2. Génération du rayon primaire
                 Vec3 r = ray_direction(
                     cam, px, py, width, height, fov
                 );
 
-                // 3. Tracé du chemin lumineux
                 Vec3 sample = trace_ray(
                     cam->position,
                     r,
@@ -90,18 +83,12 @@ struct Image render_path_traced(
                     (int)rc->max_depth
                 );
 
-                // 4. Accumulation
                 sum = vec3_add(sum, sample);
             }
 
-            // 5. Moyenne des échantillons
-            Vec3 mean = vec3_mul(
-                sum,
-                1.0f / (float)spp
-            );
+            Vec3 mean = vec3_mul( sum, 1.0f / (float)spp );
 
-            img.pixels[(height - 1 - j) * width + i] =
-                to_pixel(mean, rc->gamma);
+            img.pixels[(height - 1 - j) * width + i] = to_pixel(mean, rc->gamma);
         }
     }
 

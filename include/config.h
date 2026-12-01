@@ -10,6 +10,9 @@ struct RenderConfig {
   float fov;
   size_t height;
   size_t width;
+  size_t spp;        // samples per pixel (Monte Carlo samples)
+  size_t max_depth;  // maximum number of bounces per path
+  float gamma;      // gamma correction
 };
 typedef struct RenderConfig RenderConfig;
 
