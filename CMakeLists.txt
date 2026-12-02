@@ -36,6 +36,7 @@ add_executable(prog
     src/scene_parser.c
     src/collision.c
     src/config.c
+    src/material.c
 )
 
 target_compile_options(prog PRIVATE ${COMMON_COMPILE_FLAGS})
@@ -58,6 +59,7 @@ add_executable(test_runner
     tests/test_ray.c
     tests/test_collision.c
     tests/test_config.c
+    tests/test_material.c
     src/ppm.c
     src/ray.c
     src/raycast.c
@@ -65,6 +67,7 @@ add_executable(test_runner
     src/scene_parser.c
     src/collision.c
     src/config.c
+    src/material.c
 )
 
 target_compile_options(test_runner PRIVATE ${COMMON_COMPILE_FLAGS})

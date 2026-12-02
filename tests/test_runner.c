@@ -29,6 +29,8 @@ extern void test_ray_box_intersection(void);
 extern void test_first_scene_collision_returns_closest_sphere(void);
 extern void test_first_scene_collision_returns_box(void);
 
+extern void test_material_create(void);
+
 extern void test_config_load(void);
 
 void setUp(void) {}
@@ -72,6 +74,9 @@ int main(void) {
     RUN_TEST(test_ray_box_intersection);
     RUN_TEST(test_first_scene_collision_returns_closest_sphere);
     RUN_TEST(test_first_scene_collision_returns_box);
+
+    // MATERIAL
+    RUN_TEST(test_material_create);
 
     // CONFIG
     RUN_TEST(test_config_load);
