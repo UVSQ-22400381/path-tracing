@@ -11,6 +11,9 @@ extern void test_vec3_cross(void);
 extern void test_vec3_length(void);
 extern void test_vec3_dot(void);
 extern void test_vec3_normalize(void);
+extern void test_vec3_angle_same_direction(void);
+extern void test_vec3_angle_perpendicular(void);
+extern void test_vec3_angle_opposite_direction(void);
 
 extern void test_ray_center(void);
 extern void test_ray_is_normalized(void);
@@ -55,6 +58,9 @@ int main(void) {
     RUN_TEST(test_vec3_mul);
     RUN_TEST(test_vec3_cross);
     RUN_TEST(test_vec3_length);
+    RUN_TEST(test_vec3_angle_same_direction);
+    RUN_TEST(test_vec3_angle_perpendicular);
+    RUN_TEST(test_vec3_angle_opposite_direction);
 
     // RAY
     RUN_TEST(test_ray_center);
