@@ -3,11 +3,12 @@
 #include "raycast.h"
 #include "renderer.h"
 #include "scene.h"
+#include "config.h"
+#include "defs.h"
 #include <stdio.h>
 
-enum {
-    SIZE = 512,
-};
+
+void raycast_render(struct Scene* s);
 
 int main(int argc, char **argv) {
     if (argc != 2) {
@@ -15,34 +16,45 @@ int main(int argc, char **argv) {
         exit(1);
     }
 
-    // TODO: allow user to pass render configuration through CLI
-    struct Scene s      = load_scene_file(argv[1]);
-    const Vec3 eye      = { -10.f, 2.5f, 2.5f };
-    const Vec3 target   = { eye.x + 1.f, eye.y, eye.z };
+    struct Scene s = load_scene_file(argv[1]);
+    raycast_render(&s);
+    free_scene(&s);
+    return 0;
+}
+
+void raycast_render(struct Scene* s) {
+    RenderConfig rc = init_config();
+    
+    const Vec3 eye      = rc.cam_pos;
+    const Vec3 target   = vec3_add(eye, rc.target);
     const Camera *cam   = new_camera(eye, target);
-    const float fov     = 1.0472; // 60degs in radians
+    const float fov     = rc.fov * (PI / 180.0);
+
+    const size_t width = rc.width;
+    const size_t height = rc.height;
 
     printf("> Setting up viewport\n");
-    Ray viewport[SIZE * SIZE];
-    for (size_t i = 0; i < SIZE; i++) {
-        for (size_t j = 0; j < SIZE; j++) {
-            viewport[j * SIZE + i] = (Ray){
+    Ray viewport[width * height];
+    for (size_t i = 0; i < width; i++) {
+        for (size_t j = 0; j < height; j++) {
+            viewport[j * width + i] = (Ray){
                 .origin     = eye,
-                .direction  = ray_direction(cam, i, j, SIZE, SIZE, fov),
+                .direction  = ray_direction(cam, i, j, width, height, fov),
             };
         }
     }
 
     printf("> Setting up image\n");
-    struct Image img = new_img(SIZE, SIZE);
-    for (size_t i = 0; i < SIZE; i++) {
-        for (size_t j = 0; j < SIZE; j++) {
-            struct Pixel *pixel = &img.pixels[j * SIZE + i];
+    struct Image img = new_img(width, height);
+    for (size_t i = 0; i < width; i++) {
+        for (size_t j = 0; j < height; j++) {
+            struct Pixel *pixel = &img.pixels[(width - 1 - j) * width + i];
             const Collision c = first_scene_collision(
-                &viewport[j * SIZE + i],
-                &s
+                &viewport[j * width + i],
+                s,
+                NULL
             );
-            const struct Color col = s.colors[c.object_index];
+            const struct Color col = s->colors[c.object_index];
             pixel->r = col.r;
             pixel->g = col.g;
             pixel->b = col.b;
@@ -50,10 +62,8 @@ int main(int argc, char **argv) {
     }
 
     printf("> Writing image to './cornell_render.ppm'\n");
-    save_img_ascii(&img, "./cornell_render.ppm");
+    save_img_ascii(&img, "./render.ppm");
 
     printf("> Cleaning up and closing program\n");
     free_image(&img);
-    free_scene(&s);
-    return 0;
 }

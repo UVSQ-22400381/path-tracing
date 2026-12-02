@@ -49,6 +49,10 @@ void test_ray_box_intersection(void) {
     TEST_ASSERT_FLOAT_WITHIN(1e-5, 0.0f, collision.z);
 }
 
+
+// TODO: update the test to check the distance (Placeholder NULL for now)
+//       concerns the functions below
+
 void test_first_scene_collision_returns_closest_sphere(void)
 {
     // Create two spheres aligned with the ray.
@@ -84,7 +88,7 @@ void test_first_scene_collision_returns_closest_sphere(void)
     };
 
     // Find the first collision.
-    Collision result = first_scene_collision(&ray, &scene);
+    Collision result = first_scene_collision(&ray, &scene, NULL);
 
     // Check that the closest sphere was selected.
     TEST_ASSERT_EQUAL_INT(0, result.object_index);
@@ -125,7 +129,7 @@ void test_first_scene_collision_returns_box(void)
     };
 
     // Find the first collision.
-    Collision result = first_scene_collision(&ray, &scene);
+    Collision result = first_scene_collision(&ray, &scene, NULL);
 
     // Check that the box was selected.
     TEST_ASSERT_EQUAL_INT(0, result.object_index);

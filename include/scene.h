@@ -46,4 +46,6 @@ struct Scene {
 struct Scene load_scene_file(char* path);
 void free_scene(struct Scene* s);
 
+Vec3 get_normal(Vec3 pos, union Shape o, int s);
+
 #endif

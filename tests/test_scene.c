@@ -60,3 +60,29 @@ void test_scene_load_nothing(void) {
 
     free_scene(&scene);
 }
+
+void test_normal_box(void) {
+    const struct AABBox box = {
+        (Vec3){0.f, 0.f, 0.f},
+        (Vec3){1.f, 1.f, 1.f},
+    };
+    union Shape s;
+    s.box = box;
+    const Vec3 v_box = {0.5f, 1.f, 0.25f};
+
+    const Vec3 normal = get_normal(v_box, s, ST_BOX);
+    TEST_ASSERT_EQUAL_FLOAT(normal.y, 1.f);
+}
+
+void test_normal_sphere(void) {
+    const struct Sphere sphere = {
+        (Vec3){0.f, 0.f, 0.f},
+        5.f,
+    };
+    union Shape s;
+    s.sphere = sphere;
+    const Vec3 v_box = {5.f, 0.f, 0.f};
+
+    const Vec3 normal = get_normal(v_box, s, ST_SPHERE);
+    TEST_ASSERT_EQUAL_FLOAT(normal.x, 1.f);
+}
