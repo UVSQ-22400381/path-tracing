@@ -8,7 +8,7 @@ struct TempScene {
     union Shape *shapes;
     int *shapetypes;
     struct Color *colors;
-    struct Material *materials;
+    Material *materials;
 
     size_t len;
 };
@@ -44,7 +44,7 @@ int init_temp(struct TempScene* tsc, size_t n) {
     }
     tsc->colors = mem;
 
-    mem = malloc(sizeof(struct Material) * n);
+    mem = malloc(sizeof( Material) * n);
     if (!mem) {
         free(tsc->colors);
         free(tsc->shapes);
@@ -54,8 +54,10 @@ int init_temp(struct TempScene* tsc, size_t n) {
     tsc->materials = mem;
 
     for (size_t k = 0; k < n; k++) {
-        tsc->materials[k].reflectance = (Vec3){0.8f, 0.8f, 0.8f};
-        tsc->materials[k].emittance   = (Vec3){0.0f, 0.0f, 0.0f};
+        tsc->materials[k] = material_create(
+            (Vec3){0.0f, 0.0f, 0.0f},
+            (Vec3){0.8f, 0.8f, 0.8f}
+        );
     }
 
     tsc->n = n;
@@ -133,7 +135,7 @@ int add_obj(struct TempScene* tsc, char* obj) {
             tsc->shapetypes[tsc->len] = ST_SPHERE;
             if (has_color) {
                 tsc->colors[tsc->len] = col;
-                tsc->materials[tsc->len].reflectance = (Vec3){
+                tsc->materials[tsc->len].reflection = (Vec3){
                     col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
                 };
             }
@@ -145,10 +147,11 @@ int add_obj(struct TempScene* tsc, char* obj) {
             tsc->shapetypes[tsc->len] = ST_BOX;
             if (has_color) {
                 tsc->colors[tsc->len] = col;
-                tsc->materials[tsc->len].reflectance = (Vec3){
+                tsc->materials[tsc->len].reflection = (Vec3){
                     col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
                 };
             }
+            ++tsc->len;
         }
     }
 

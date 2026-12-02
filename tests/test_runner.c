@@ -23,6 +23,7 @@ extern void test_scene_load_valid(void);
 extern void test_scene_load_invalid_0(void);
 extern void test_scene_load_invalid_1(void);
 extern void test_scene_load_nothing(void);
+extern void test_scene_load_materials(void);
 
 extern void test_ray_sphere_intersection(void);
 extern void test_ray_box_intersection(void);
@@ -48,6 +49,7 @@ int main(void) {
     RUN_TEST(test_scene_load_invalid_0);
     RUN_TEST(test_scene_load_invalid_1);
     RUN_TEST(test_scene_load_nothing);
+    RUN_TEST(test_scene_load_materials);
 
     // CAMERA
     RUN_TEST(test_cam_alloc);
