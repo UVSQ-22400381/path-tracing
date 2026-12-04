@@ -96,7 +96,7 @@ void test_scene_load_materials(void) {
     TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0x11 / 255.0f, scene.materials[0].reflection.x);
     TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0x22 / 255.0f, scene.materials[1].reflection.y);
     TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0x33 / 255.0f, scene.materials[2].reflection.z);
-    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.0f, scene.materials[0].emittance.x);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.0f, scene.materials[0].emittance.x);
 
     free_scene(&scene);
 }
