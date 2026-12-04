@@ -37,9 +37,14 @@ add_executable(prog
     src/collision.c
     src/config.c
     src/material.c
+    src/logger.c
 )
 
 target_compile_options(prog PRIVATE ${COMMON_COMPILE_FLAGS})
+
+target_compile_definitions(prog PRIVATE
+    $<$<CONFIG:Debug>:DEBUG>
+)
 
 target_include_directories(prog PRIVATE
     ${PROJECT_SOURCE_DIR}/include
@@ -68,6 +73,7 @@ add_executable(test_runner
     src/collision.c
     src/config.c
     src/material.c
+    src/logger.c
 )
 
 target_compile_options(test_runner PRIVATE ${COMMON_COMPILE_FLAGS})
