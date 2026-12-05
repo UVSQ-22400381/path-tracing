@@ -62,7 +62,7 @@ Vec3 path_tracer(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
     const float cos_theta = vec3_dot(r_new, hit.normal);
 
     const Vec3 origin = hit.point;
-    const Vec3 c_i = trace_ray(origin, r_new, S, d + 1, dmax);
+    const Vec3 c_i = path_tracer(origin, r_new, S, d + 1, dmax);
 
     const struct Color col = S->colors[o];
     const Vec3 reflectance = {col.r / 255.0f, col.g / 255.0f, col.b / 255.0f};
@@ -91,7 +91,7 @@ struct Image render_path_traced(const Camera *cam, const struct Scene *scene, co
 
             Vec3 sum = BLACK;
             for (size_t s = 0; s < spp; s++) {
-                sum = vec3_add(sum, trace_ray(cam->position, r, scene, 0, (int)rc->max_depth));
+                sum = vec3_add(sum, path_tracer(cam->position, r, scene, 0, (int)rc->max_depth));
             }
             const Vec3 mean = vec3_mul(sum, 1.0f / (float)spp);
 

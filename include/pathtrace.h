@@ -12,7 +12,7 @@ float rand_num(float min, float max);
 
 Vec3 random_ray(Vec3 n);
 
-Vec3 trace_ray(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax);
+Vec3 path_tracer(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax);
 
 
 
