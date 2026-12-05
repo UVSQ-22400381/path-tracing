@@ -4,13 +4,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "vec3.h"
+#include "material.h"
 
 enum shapetype {
     ST_SPHERE,
     ST_BOX,
 };
-
-
 
 struct AABBox {
     Vec3 low, high;
@@ -30,20 +29,17 @@ struct Color {
     unsigned char r, g ,b;
 };
 
-struct Material {
-    Vec3 reflectance;
-    Vec3 emittance;
-};
-
 struct Scene {
     size_t n;
     union Shape *shapes;
     struct Color *colors;
     int *shapetypes;
-    struct Material *materials; 
+    Material *materials;
 };
 
 struct Scene load_scene_file(char* path);
 void free_scene(struct Scene* s);
+
+Vec3 get_normal(Vec3 pos, union Shape o, int s);
 
 #endif

@@ -60,3 +60,43 @@ void test_scene_load_nothing(void) {
 
     free_scene(&scene);
 }
+
+void test_normal_box(void) {
+    const struct AABBox box = {
+        (Vec3){0.f, 0.f, 0.f},
+        (Vec3){1.f, 1.f, 1.f},
+    };
+    union Shape s;
+    s.box = box;
+    const Vec3 v_box = {0.5f, 1.f, 0.25f};
+
+    const Vec3 normal = get_normal(v_box, s, ST_BOX);
+    TEST_ASSERT_EQUAL_FLOAT(normal.y, 1.f);
+}
+
+void test_normal_sphere(void) {
+    const struct Sphere sphere = {
+        (Vec3){0.f, 0.f, 0.f},
+        5.f,
+    };
+    union Shape s;
+    s.sphere = sphere;
+    const Vec3 v_box = {5.f, 0.f, 0.f};
+
+    const Vec3 normal = get_normal(v_box, s, ST_SPHERE);
+    TEST_ASSERT_EQUAL_FLOAT(normal.x, 1.f);
+}
+
+void test_scene_load_materials(void) {
+    struct Scene scene = load_scene_file(TEST_DIR "/scene_valid.txt");
+
+    TEST_ASSERT_EQUAL_size_t(5, scene.n);
+    TEST_ASSERT_NOT_NULL(scene.materials);
+
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0x11 / 255.0f, scene.materials[0].reflection.x);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0x22 / 255.0f, scene.materials[1].reflection.y);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0x33 / 255.0f, scene.materials[2].reflection.z);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.0f, scene.materials[0].emittance.x);
+
+    free_scene(&scene);
+}

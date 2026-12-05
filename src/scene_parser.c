@@ -2,13 +2,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "../include/scene.h"
+#include "logger.h"
 
 struct TempScene {
     size_t n;
     union Shape *shapes;
     int *shapetypes;
     struct Color *colors;
-    struct Material *materials;
+    Material *materials;
 
     size_t len;
 };
@@ -44,7 +45,7 @@ int init_temp(struct TempScene* tsc, size_t n) {
     }
     tsc->colors = mem;
 
-    mem = malloc(sizeof(struct Material) * n);
+    mem = malloc(sizeof( Material) * n);
     if (!mem) {
         free(tsc->colors);
         free(tsc->shapes);
@@ -54,8 +55,10 @@ int init_temp(struct TempScene* tsc, size_t n) {
     tsc->materials = mem;
 
     for (size_t k = 0; k < n; k++) {
-        tsc->materials[k].reflectance = (Vec3){0.8f, 0.8f, 0.8f};
-        tsc->materials[k].emittance   = (Vec3){0.0f, 0.0f, 0.0f};
+        tsc->materials[k] = material_create(
+            (Vec3){0.0f, 0.0f, 0.0f},
+            (Vec3){0.8f, 0.8f, 0.8f}
+        );
     }
 
     tsc->n = n;
@@ -77,18 +80,14 @@ void free_temp(struct TempScene* tsc) {
     tsc->n = 0;
 }
 
-int parse_sphere(struct Sphere* s, char* line) {
-    return sscanf(line, "%f %f %f %f",
-                  &s->center.x, &s->center.y, &s->center.z,
-                  &s->radius
-    ) == 4 ? 0 : -1;
+int parse_float(float* x, char* str) {
+    return sscanf(str, "%f", x) == 1 ? 0 : -1;
 }
 
-int parse_aabb(struct AABBox* b, char* line) {
-    return sscanf(line, "%f %f %f %f %f %f",
-                  &b->low.x,  &b->low.y,  &b->low.z,
-                  &b->high.x, &b->high.y, &b->high.z
-    ) == 6 ? 0 : -1;
+int parse_vec_obj(Vec3* vec, char* str) {
+    return sscanf(str, "%f/%f/%f",
+        &vec->x, &vec->y, &vec->z
+    ) == 3 ? 0 : -1;
 }
 
 int parse_color(struct Color* c, const char* tok) {
@@ -102,53 +101,95 @@ int parse_color(struct Color* c, const char* tok) {
     return 0;
 }
 
+int parse_sphere(struct TempScene* tsc, char** args, int argc) {
+    LOG("obj[%zu] :: sphere, argc = %d\n", tsc->len, argc);
+    if (argc < 4) return -1;
+    LOG("obj[%zu] :: argc OK\n", tsc->len);
+    int ok = 0;
+    struct Sphere* sphere = &tsc->shapes[tsc->len].sphere;
+    ok |= parse_vec_obj(&sphere->center, args[0]);
+    ok |= parse_float(&sphere->radius, args[1]);
+    ok |= parse_color(&tsc->colors[tsc->len], args[2]);
+    ok |= parse_vec_obj(&tsc->materials[tsc->len].emittance, args[3]);
+
+    return ok;
+}
+
+int parse_aabb(struct TempScene* tsc, char** args, int argc) {
+    LOG("obj[%zu] :: AABB, argc = %d\n", tsc->len, argc);
+    if (argc < 4) return -1;
+    LOG("obj[%zu] :: argc OK\n", tsc->len);
+    int ok = 0;
+    struct AABBox* box = &tsc->shapes[tsc->len].box;
+    ok |= parse_vec_obj(&box->low, args[0]);
+    ok |= parse_vec_obj(&box->high, args[1]);
+    ok |= parse_color(&tsc->colors[tsc->len], args[2]);
+    ok |= parse_vec_obj(&tsc->materials[tsc->len].emittance, args[3]);
+
+    return ok;
+}
+
+const int MAX_WORDS = 16;
+
+int tokenize_line(char *line, char **words) {
+    int n = 0;
+    char *token = strtok(line, " \n");
+
+    while (token != NULL && n < MAX_WORDS) {
+        words[n++] = token;
+        LOG("[%s]", token);
+        token = strtok(NULL, " \n");
+    }
+    LOG("\n");
+
+    return n;
+}
+
 int add_obj(struct TempScene* tsc, char* obj) {
+    LOG("obj[%zu] :: parsing: %s", tsc->len, obj);
     int ok = -1;
     if (tsc->len >= tsc->n) {
+        LOG("obj[%zu] :: reached max capacity, skipping\n", tsc->len);
         return 0;
     }
 
     if (strlen(obj) < 2) {
+        LOG("obj[%zu] !! line was empty\n", tsc->len);
         return ok;
     }
-
-    struct Color col = {0};
-    int has_color = 0;
 
     char buf[256];
     strncpy(buf, obj, sizeof(buf) - 1);
     buf[sizeof(buf) - 1] = '\0';
 
-    char* last = NULL;
-    for (char* tok = strtok(buf, " \t\n"); tok; tok = strtok(NULL, " \t\n")) {
-        last = tok;
-    }
-    if (last && parse_color(&col, last) == 0) {
-        has_color = 1;
+    char* args[MAX_WORDS];
+    int argc = tokenize_line(obj, args);
+    if (!argc) {
+        LOG("obj[%zu] !! tokenizing failure\n", tsc->len);
+        return -1;
     }
 
-    if (obj[0] == 'S') {
-        ok = parse_sphere(&tsc->shapes[tsc->len].sphere, obj + 2);
+    if (args[0][0] == 'S') {
+        ok = parse_sphere(tsc, args+1, argc-1);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_SPHERE;
-            if (has_color) {
-                tsc->colors[tsc->len] = col;
-                tsc->materials[tsc->len].reflectance = (Vec3){
-                    col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
-                };
-            }
+            const struct Color col = tsc->colors[tsc->len];
+            tsc->materials[tsc->len].reflection = (Vec3){
+                col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
+            };
             ++tsc->len;
         }
-    } else if (obj[0] == 'B') {
-        ok = parse_aabb(&tsc->shapes[tsc->len].box, obj + 2);
+    }
+
+    else if (args[0][0] == 'B') {
+        ok = parse_aabb(tsc, args+1, argc-1);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_BOX;
-            if (has_color) {
-                tsc->colors[tsc->len] = col;
-                tsc->materials[tsc->len].reflectance = (Vec3){
-                    col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
-                };
-            }
+            const struct Color col = tsc->colors[tsc->len];
+            tsc->materials[tsc->len].reflection = (Vec3){
+                col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
+            };
+            ++tsc->len;
         }
     }
 
@@ -160,6 +201,7 @@ int add_obj(struct TempScene* tsc, char* obj) {
 struct Scene load_scene_file(char* path) {
     FILE *f = fopen(path, "r");
     if (!f) {
+        LOG("scene file not found\n");
         return EMPTY_SCENE;
     }
 
@@ -170,6 +212,7 @@ struct Scene load_scene_file(char* path) {
         int ok = sscanf(line, "%zu", &n);
         if (ok != 1) {
             fclose(f);
+            LOG("scene obj amount missing\n");
             return EMPTY_SCENE;
         }
     }
@@ -178,6 +221,7 @@ struct Scene load_scene_file(char* path) {
     int ok = init_temp(&tsc, n);
     if (ok < 0) {
         fclose(f);
+        LOG("temp_scene initialization failure\n");
         return EMPTY_SCENE;
     }
 
@@ -190,6 +234,7 @@ struct Scene load_scene_file(char* path) {
 
         if (ok < 0) {
             fclose(f);
+            LOG("failed to add obj[%zu]\n", tsc.len);
             free_temp(&tsc);
             return EMPTY_SCENE;
         }
