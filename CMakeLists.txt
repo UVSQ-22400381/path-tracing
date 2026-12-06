@@ -38,6 +38,7 @@ add_executable(prog
     src/config.c
     src/material.c
     src/logger.c
+    src/pathtrace.c
 )
 
 target_compile_options(prog PRIVATE ${COMMON_COMPILE_FLAGS})
@@ -74,6 +75,7 @@ add_executable(test_runner
     src/config.c
     src/material.c
     src/logger.c
+    src/pathtrace.c
 )
 
 target_compile_options(test_runner PRIVATE ${COMMON_COMPILE_FLAGS})

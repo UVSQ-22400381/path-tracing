@@ -1,9 +1,11 @@
 #include <math.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "pathtrace.h"
 #include "collision.h"
+#include "defs.h"
+#include "logger.h"
 
-#define PI_F  3.14159265358979f
 #define BLACK ((Vec3){0.0f, 0.0f, 0.0f})
 
 
@@ -51,36 +53,40 @@ Vec3 path_tracer(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
     if(d==dmax){
         return BLACK;
     }
-    float* distance;
+    float distance = 0.f;
     const Ray ray={e, r};
-    const Collision hit=first_scene_collision(&ray, S,distance );
-    if(hit.object_index==NULL){
+    const Collision hit=first_scene_collision(&ray, S, &distance);
+    if(isinf(distance)){
         return BLACK;
     }
     size_t o=hit.object_index;
     Vec3 r_new=random_ray(hit.normal);
     const float cos_theta = vec3_dot(r_new, hit.normal);
 
-    const Vec3 origin = hit.point;
+    const Vec3 origin = vec3_add(hit.point, vec3_mul(hit.normal, 1e-4f));
     const Vec3 c_i = path_tracer(origin, r_new, S, d + 1, dmax);
 
     const struct Color col = S->colors[o];
     const Vec3 reflectance = {col.r / 255.0f, col.g / 255.0f, col.b / 255.0f};
-    const Vec3 BRDF = vec3_mul(reflectance, cos_theta / PI_F);
+    const Vec3 BRDF = vec3_mul(reflectance, cos_theta / PI);
 
-    const float p = 1.0f / (2.0f * PI_F);
-    const Vec3 c = vec3_add(vec3_mul(vec3_cross(c_i, BRDF), 1.0f / p), S->materials->emittance);
+    const float p = 1.0f / (2.0f * PI);
+    const Vec3 c = vec3_add(vec3_mul(vec3_mul_comp(c_i, BRDF), 1.0f / p), S->materials[o].emittance);
 
     return c;
 
 }
 
 
-struct Image render_path_traced(const Camera *cam, const struct Scene *scene, const RenderConfig *rc) {
+struct Image render_path_traced(const struct Scene *scene, const RenderConfig *rc) {
     const size_t width  = rc->width;
     const size_t height = rc->height;
     const size_t spp    = rc->spp > 0 ? rc->spp : 1;
-    const float fov     = rc->fov * (PI_F / 180.0f);
+    const float fov     = rc->fov * (PI / 180.0f);
+
+    const Vec3 eye = rc->cam_pos;
+    const Vec3 target = vec3_add(eye, rc->target);
+    const Camera *cam = new_camera(eye, target);
 
     struct Image img = new_img(width, height);
 

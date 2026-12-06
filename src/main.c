@@ -1,10 +1,12 @@
 #include "collision.h"
+#include "logger.h"
 #include "ray.h"
 #include "raycast.h"
 #include "renderer.h"
 #include "scene.h"
 #include "config.h"
 #include "defs.h"
+#include "pathtrace.h"
 #include <stdio.h>
 
 
@@ -18,6 +20,13 @@ int main(int argc, char **argv) {
 
     struct Scene s = load_scene_file(argv[1]);
     raycast_render(&s);
+    RenderConfig rc = init_config();
+    struct Image img = render_path_traced(&s, &rc);
+    LOG("> Writing image to './cornell_render.ppm'\n");
+    save_img_ascii(&img, "./render_trace.ppm");
+
+    LOG("> Cleaning up and closing program\n");
+    free_image(&img);
     free_scene(&s);
     return 0;
 }
@@ -33,7 +42,7 @@ void raycast_render(struct Scene* s) {
     const size_t width = rc.width;
     const size_t height = rc.height;
 
-    printf("> Setting up viewport\n");
+    LOG("> Setting up viewport\n");
     Ray viewport[width * height];
     for (size_t i = 0; i < width; i++) {
         for (size_t j = 0; j < height; j++) {
@@ -44,7 +53,7 @@ void raycast_render(struct Scene* s) {
         }
     }
 
-    printf("> Setting up image\n");
+    LOG("> Setting up image\n");
     struct Image img = new_img(width, height);
     for (size_t i = 0; i < width; i++) {
         for (size_t j = 0; j < height; j++) {
@@ -61,9 +70,9 @@ void raycast_render(struct Scene* s) {
         }
     }
 
-    printf("> Writing image to './cornell_render.ppm'\n");
+    LOG("> Writing image to './cornell_render.ppm'\n");
     save_img_ascii(&img, "./render.ppm");
 
-    printf("> Cleaning up and closing program\n");
+    LOG("> Cleaning up and closing program\n");
     free_image(&img);
 }

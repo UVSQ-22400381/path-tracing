@@ -20,6 +20,10 @@ static inline Vec3 vec3_mul(Vec3 v, float t) {
     return (Vec3){v.x * t, v.y * t, v.z * t};
 }
 
+static inline Vec3 vec3_mul_comp(Vec3 a, Vec3 b) {
+    return (Vec3){a.x * b.x, a.y * b.y, a.z * b.z};
+}
+
 static inline float vec3_dot(Vec3 a, Vec3 b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }

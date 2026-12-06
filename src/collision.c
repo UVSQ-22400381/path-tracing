@@ -1,5 +1,6 @@
 
 #include "collision.h"
+#include "scene.h"
 #include <math.h>
 #include <stddef.h>
 
@@ -122,9 +123,11 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float
     // Initialize the result
     Collision result = {
         .object_index = -1,
-        .point = {NAN, NAN, NAN}
+        .point = {NAN, NAN, NAN},
+        .normal = {NAN, NAN, NAN}
     };
 
+    if (distance) *distance = INFINITY;
     float t_min = INFINITY;
 
     if (ray == NULL || scene == NULL) {
@@ -153,6 +156,7 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float
             t_min = t;
             result.object_index = i;
             result.point = intersection;
+            result.normal = get_normal(intersection, scene->shapes[i], scene->shapetypes[i]);
         }
         if(distance) *distance=t;
     }
