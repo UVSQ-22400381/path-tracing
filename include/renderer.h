@@ -1,6 +1,8 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
+#include "config.h"
+#include "scene.h"
 #include <stddef.h>
 
 typedef unsigned char byte;
@@ -21,7 +23,7 @@ void free_image(struct Image *img);
 
 int save_img_ascii(struct Image *img, char *path);
 
-// probably won't use this version
-int save_img_binary(struct Image *img, char *path);
+struct Image render_raycast(const struct Scene* s, const struct RenderConfig* rc);
+struct Image render_path_trace(const struct Scene* s, const struct RenderConfig* rc);
 
 #endif

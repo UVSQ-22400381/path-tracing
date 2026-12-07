@@ -1,4 +1,3 @@
-
 #include "collision.h"
 #include "scene.h"
 #include <math.h>
@@ -28,6 +27,9 @@ Vec3 ray_sphere_intersection(const Ray *ray, const struct Sphere *sphere) {
     float t=(-b - d) / (2.0f * a); // Return the nearest intersection point
     if(t<0){
         t=(-b + d) / (2.0f * a);
+    }
+    if (t < 0) {
+        return (Vec3){NAN, NAN, NAN};
     }
     return vec3_add(ray->origin, vec3_mul(ray->direction, t));
 }

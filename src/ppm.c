@@ -2,12 +2,13 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <assert.h>
 #include "renderer.h"
 
 struct Image new_img(size_t width, size_t height) {
-  const size_t size = sizeof(struct Pixel) * width * height;
-  void *data = malloc(size);
-  memset(data, 0, size);
+  const size_t size = width * height;
+  void *data = calloc(size, sizeof(struct Pixel));
+  assert(data != NULL);
   struct Image new = {.width = width, .height = height, .pixels = NULL};
   new.pixels = (struct Pixel*)data;
   return new;
@@ -28,7 +29,7 @@ int save_img_ascii(struct Image *img, char *path) {
     return -1;
   }
 
-  fprintf(f, "P3\n%d %d\n255\n", img->width, img->height);
+  fprintf(f, "P3\n%zu %zu\n255\n", img->width, img->height);
 
   const size_t len = img->width * img->height;
   for (size_t i = 0; i < len; i++) {

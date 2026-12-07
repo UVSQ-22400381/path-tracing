@@ -12,6 +12,9 @@ enum RCField {
   RCF_FOV,
   RCF_HEIGHT,
   RCF_WIDTH,
+  RCF_SPP,
+  RCF_DEPTH,
+  RCF_GAMMA,
 };
 
 static RenderConfig default_config(void) {
@@ -21,7 +24,7 @@ static RenderConfig default_config(void) {
     .fov      = 60.0,
     .height   = 512,
     .width    = 512,
-    .spp      = 1000,
+    .spp      = 100,
     .max_depth = 4,
     .gamma    = 1.0f,
   };
@@ -31,7 +34,7 @@ Vec3 parse_vec(const char *str) {
   if (!str)
     return (Vec3){NAN, NAN, NAN};
   Vec3 v = {0.f, 0.f, 0.f};
-  int n = sscanf(str, "%f;%f;%f", &v.x, &v.y, &v.z);
+  int n = sscanf(str, "%f/%f/%f", &v.x, &v.y, &v.z);
 
   return (n != 3) ? (Vec3){NAN, NAN, NAN} : v;
 }
@@ -64,6 +67,12 @@ int match_field(char *field) {
     return RCF_HEIGHT;
   else if (strcmp(field, "width") == 0)
     return RCF_WIDTH;
+  else if (strcmp(field, "sampling") == 0)
+    return RCF_SPP;
+  else if (strcmp(field, "depth") == 0)
+    return RCF_DEPTH;
+  else if (strcmp(field, "gamma") == 0)
+    return RCF_GAMMA;
   else
     return -1;
 }
@@ -98,13 +107,31 @@ void assign_config_value(RenderConfig *rc, char *line) {
 
     case RCF_HEIGHT: {
       const size_t x = parse_int(remaining);
-      if (x != 0) rc->height = x; 
+      if (x > 0) rc->height = x; 
       break;
     }
 
     case RCF_WIDTH: {
       const size_t x = parse_int(remaining);
-      if (x != 0) rc->width = x; 
+      if (x > 0) rc->width = x; 
+      break;
+    }
+
+    case RCF_SPP: {
+      const size_t x = parse_int(remaining);
+      if (x > 0) rc->spp = x;
+      break;
+    }
+
+    case RCF_DEPTH: {
+      const size_t x = parse_int(remaining);
+      if (x > 0) rc->max_depth = x;
+      break;
+    }
+    
+    case RCF_GAMMA: {
+      const float x = parse_num(remaining);
+      if (x != 0.0) rc->gamma = x;
       break;
     }
   }

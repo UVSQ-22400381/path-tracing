@@ -5,6 +5,7 @@
 #include "collision.h"
 #include "defs.h"
 #include "logger.h"
+#include "renderer.h"
 
 #define BLACK ((Vec3){0.0f, 0.0f, 0.0f})
 
@@ -49,22 +50,22 @@ static struct Pixel to_pixel(Vec3 c, float gamma) {
     return (struct Pixel){out[0], out[1], out[2]};
 }
 
-Vec3 path_tracer(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
-    if(d==dmax){
+Vec3 trace_path(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
+    if(d==dmax)
         return BLACK;
-    }
+
     float distance = 0.f;
     const Ray ray={e, r};
     const Collision hit=first_scene_collision(&ray, S, &distance);
-    if(isinf(distance)){
+    if(isinf(distance))
         return BLACK;
-    }
+
     size_t o=hit.object_index;
     Vec3 r_new=random_ray(hit.normal);
     const float cos_theta = vec3_dot(r_new, hit.normal);
 
     const Vec3 origin = vec3_add(hit.point, vec3_mul(hit.normal, 1e-4f));
-    const Vec3 c_i = path_tracer(origin, r_new, S, d + 1, dmax);
+    const Vec3 c_i = trace_path(origin, r_new, S, d + 1, dmax);
 
     const struct Color col = S->colors[o];
     const Vec3 reflectance = {col.r / 255.0f, col.g / 255.0f, col.b / 255.0f};
@@ -78,7 +79,7 @@ Vec3 path_tracer(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
 }
 
 
-struct Image render_path_traced(const struct Scene *scene, const RenderConfig *rc) {
+struct Image render_path_trace(const struct Scene *scene, const RenderConfig *rc) {
     const size_t width  = rc->width;
     const size_t height = rc->height;
     const size_t spp    = rc->spp > 0 ? rc->spp : 1;
@@ -97,7 +98,7 @@ struct Image render_path_traced(const struct Scene *scene, const RenderConfig *r
 
             Vec3 sum = BLACK;
             for (size_t s = 0; s < spp; s++) {
-                sum = vec3_add(sum, path_tracer(cam->position, r, scene, 0, (int)rc->max_depth));
+                sum = vec3_add(sum, trace_path(cam->position, r, scene, 0, (int)rc->max_depth));
             }
             const Vec3 mean = vec3_mul(sum, 1.0f / (float)spp);
 

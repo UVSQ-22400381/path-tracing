@@ -1,6 +1,12 @@
-#include<stdio.h>
-#include  <stdlib.h>
 #include "raycast.h"
+#include "config.h"
+#include "renderer.h"
+#include "ray.h"
+#include "collision.h"
+#include "defs.h"
+#include "logger.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 static const Vec3
 T = { 1.f, 0.f, 0.f },
@@ -76,4 +82,51 @@ Camera* new_camera(Vec3 position, Vec3 target){
     cam_look_at(cam, target);
 
     return cam;
+}
+
+struct Image render_raycast(const struct Scene* s, const struct RenderConfig* rc) {
+    const Vec3 eye      = rc->cam_pos;
+    const Vec3 target   = vec3_add(eye, rc->target);
+    const Camera *cam   = new_camera(eye, target);
+    const float fov     = rc->fov * (PI / 180.0);
+
+    const size_t width = rc->width;
+    const size_t height = rc->height;
+
+    LOG("RAYCAST > Setting up viewport\n");
+    Ray *viewport = calloc(width * height, sizeof(Ray));
+    for (size_t i = 0; i < width; i++) {
+        for (size_t j = 0; j < height; j++) {
+            viewport[j * width + i] = (Ray){
+                .origin     = eye,
+                .direction  = ray_direction(cam, i, j, width, height, fov),
+            };
+        }
+    }
+
+    LOG("RAYCAST > Setting up image\n");
+    struct Image img = new_img(width, height);
+    for (size_t i = 0; i < width; i++) {
+        for (size_t j = 0; j < height; j++) {
+            struct Pixel *pixel = &img.pixels[(width - 1 - j) * width + i];
+            const Collision c = first_scene_collision(
+                &viewport[j * width + i],
+                s,
+                NULL
+            );
+            if (c.object_index == (size_t)-1) {
+                pixel->r = 0;
+                pixel->g = 0;
+                pixel->b = 0;   
+            }
+            else {
+                const struct Color col = s->colors[c.object_index];
+                pixel->r = col.r;
+                pixel->g = col.g;
+                pixel->b = col.b;
+            }
+        }
+    }
+    free(viewport);
+    return img;
 }
