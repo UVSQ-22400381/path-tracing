@@ -3,6 +3,7 @@
 #include <string.h>
 #include "../include/scene.h"
 #include "logger.h"
+#include "vec3.h"
 
 struct TempScene {
     size_t n;
@@ -90,9 +91,9 @@ int parse_vec_obj(Vec3* vec, char* str) {
     ) == 3 ? 0 : -1;
 }
 
-int parse_color(struct Color* c, const char* tok) {
+int parse_color(struct Color* c, const char* str) {
     unsigned int hex;
-    if (sscanf(tok, "%x", &hex) != 1) {
+    if (sscanf(str, "%x", &hex) != 1) {
         return -1;
     }
     c->r = (hex >> 16) & 0xFF;
@@ -101,32 +102,52 @@ int parse_color(struct Color* c, const char* tok) {
     return 0;
 }
 
+int parse_material(Material* m, char* color, char* emit) {
+    if (((m == NULL) | (color == NULL) | (emit == NULL)) != 0) return -1;
+    struct Color c  = {0};
+    Vec3 emittance = {0};
+    int err = 0;
+
+    err |= parse_color(&c, color);
+    err |= parse_vec_obj(&emittance, emit);
+
+    if (err) return -1;
+
+    const Vec3 proportions = { c.r/255.0f, c.g/255.0f, c.b/255.0f };
+    m->reflection = proportions;
+    m->emittance = emittance;
+    
+    return 0;
+}
+
 int parse_sphere(struct TempScene* tsc, char** args, int argc) {
     LOG("obj[%zu] :: sphere, argc = %d\n", tsc->len, argc);
     if (argc < 4) return -1;
     LOG("obj[%zu] :: argc OK\n", tsc->len);
-    int ok = 0;
+    int err = 0;
     struct Sphere* sphere = &tsc->shapes[tsc->len].sphere;
-    ok |= parse_vec_obj(&sphere->center, args[0]);
-    ok |= parse_float(&sphere->radius, args[1]);
-    ok |= parse_color(&tsc->colors[tsc->len], args[2]);
-    ok |= parse_vec_obj(&tsc->materials[tsc->len].emittance, args[3]);
+    err |= parse_vec_obj(&sphere->center, args[0]);
+    err |= parse_float(&sphere->radius, args[1]);
+    err |= parse_material(&tsc->materials[tsc->len], args[2], args[3]);
+    // kept for retro-compatibility
+    err |= parse_color(&tsc->colors[tsc->len], args[2]);
 
-    return ok;
+    return err;
 }
 
 int parse_aabb(struct TempScene* tsc, char** args, int argc) {
     LOG("obj[%zu] :: AABB, argc = %d\n", tsc->len, argc);
     if (argc < 4) return -1;
     LOG("obj[%zu] :: argc OK\n", tsc->len);
-    int ok = 0;
+    int err = 0;
     struct AABBox* box = &tsc->shapes[tsc->len].box;
-    ok |= parse_vec_obj(&box->low, args[0]);
-    ok |= parse_vec_obj(&box->high, args[1]);
-    ok |= parse_color(&tsc->colors[tsc->len], args[2]);
-    ok |= parse_vec_obj(&tsc->materials[tsc->len].emittance, args[3]);
+    err |= parse_vec_obj(&box->low, args[0]);
+    err |= parse_vec_obj(&box->high, args[1]);
+    err |= parse_material(&tsc->materials[tsc->len], args[2], args[3]);
+    // kept for retro-compatibility
+    err |= parse_color(&tsc->colors[tsc->len], args[2]);
 
-    return ok;
+    return err;
 }
 
 const int MAX_WORDS = 16;
@@ -173,10 +194,6 @@ int add_obj(struct TempScene* tsc, char* obj) {
         ok = parse_sphere(tsc, args+1, argc-1);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_SPHERE;
-            const struct Color col = tsc->colors[tsc->len];
-            tsc->materials[tsc->len].reflection = (Vec3){
-                col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
-            };
             ++tsc->len;
         }
     }
@@ -185,10 +202,6 @@ int add_obj(struct TempScene* tsc, char* obj) {
         ok = parse_aabb(tsc, args+1, argc-1);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_BOX;
-            const struct Color col = tsc->colors[tsc->len];
-            tsc->materials[tsc->len].reflection = (Vec3){
-                col.r / 255.0f, col.g / 255.0f, col.b / 255.0f
-            };
             ++tsc->len;
         }
     }

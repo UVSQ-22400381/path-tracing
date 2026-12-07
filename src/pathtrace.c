@@ -72,7 +72,7 @@ Vec3 trace_path(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
     const Vec3 BRDF = vec3_mul(reflectance, cos_theta / PI);
 
     const float p = 1.0f / (2.0f * PI);
-    const Vec3 c = vec3_add(vec3_mul(vec3_mul_comp(c_i, BRDF), 1.0f / p), S->materials[o].emittance);
+    const Vec3 c = vec3_add(vec3_mul(vec3_hadamard(c_i, BRDF), 1.0f / p), S->materials[o].emittance);
 
     return c;
 
