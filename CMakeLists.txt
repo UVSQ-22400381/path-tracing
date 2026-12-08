@@ -8,6 +8,7 @@ enable_testing()
 
 set(COMMON_COMPILE_FLAGS
     $<$<CONFIG:Debug>:-Wall -Wextra -g>
+    $<$<CONFIG:RelWithDebInfo>:-Wall -Wextra -g -O3 -DNDEBUG>
     $<$<CONFIG:Release>:-Wall -Wextra -O3 -DNDEBUG>
 )
 
@@ -39,6 +40,7 @@ add_executable(prog
     src/material.c
     src/logger.c
     src/pathtrace.c
+    src/str_utils.c
 )
 
 target_compile_options(prog PRIVATE ${COMMON_COMPILE_FLAGS})
@@ -76,6 +78,7 @@ add_executable(test_runner
     src/material.c
     src/logger.c
     src/pathtrace.c
+    src/str_utils.c
 )
 
 target_compile_options(test_runner PRIVATE ${COMMON_COMPILE_FLAGS})

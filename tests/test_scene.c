@@ -69,8 +69,9 @@ void test_normal_box(void) {
     union Shape s;
     s.box = box;
     const Vec3 v_box = {0.5f, 1.f, 0.25f};
+    Ray r = {0};
 
-    const Vec3 normal = get_normal(v_box, s, ST_BOX);
+    const Vec3 normal = get_normal(v_box, &r, s, ST_BOX);
     TEST_ASSERT_EQUAL_FLOAT(normal.y, 1.f);
 }
 
@@ -82,8 +83,9 @@ void test_normal_sphere(void) {
     union Shape s;
     s.sphere = sphere;
     const Vec3 v_box = {5.f, 0.f, 0.f};
+    Ray r = {0};
 
-    const Vec3 normal = get_normal(v_box, s, ST_SPHERE);
+    const Vec3 normal = get_normal(v_box, &r, s, ST_SPHERE);
     TEST_ASSERT_EQUAL_FLOAT(normal.x, 1.f);
 }
 

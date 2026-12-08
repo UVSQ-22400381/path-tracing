@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stddef.h>
 
+#define VEC_NULL (Vec3){NAN, NAN, NAN}
 
 /** Calculates the intersection of a ray with a sphere.
  * @param ray The ray to test intersection with
@@ -12,16 +13,12 @@
 Vec3 ray_sphere_intersection(const Ray *ray, const struct Sphere *sphere) {
     Vec3 oc = vec3_sub(ray->origin, sphere->center);
     float a = vec3_dot(ray->direction, ray->direction);
-    //printf("a: %f\n", a);
     float b = 2.0f * vec3_dot(oc, ray->direction);
-    //printf("b: %f\n", b);
     float c = vec3_dot(oc, oc) - sphere->radius * sphere->radius;
-    //printf("c: %f\n", c);
     float discriminant = b * b - 4 * a * c;
-    //printf("discriminant: %f\n", discriminant);
 
     if (discriminant < 0.0f || a==0.0f ){
-       return (Vec3){NAN, NAN, NAN};
+       return VEC_NULL;
     }
     float d=sqrtf(discriminant);
     float t=(-b - d) / (2.0f * a); // Return the nearest intersection point
@@ -29,7 +26,7 @@ Vec3 ray_sphere_intersection(const Ray *ray, const struct Sphere *sphere) {
         t=(-b + d) / (2.0f * a);
     }
     if (t < 0) {
-        return (Vec3){NAN, NAN, NAN};
+        return VEC_NULL;
     }
     return vec3_add(ray->origin, vec3_mul(ray->direction, t));
 }
@@ -45,7 +42,7 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
     float tmp = 0.f;
 
     //Axe x
-    if (ray->direction.x == 0.0f) {
+    if (fabs(ray->direction.x) <= 1e-6f) {
         tminx = -INFINITY;
         tmaxx = INFINITY;
     } else {
@@ -59,7 +56,7 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
         }
     
     // Axe y
-    if (ray->direction.y == 0.0f) {
+    if (fabs(ray->direction.y) <= 1e-6f) {
         tminy = -INFINITY;
         tmaxy = INFINITY;
     } else {
@@ -74,7 +71,7 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
     }
 
     //Axe z
-    if (ray->direction.z == 0.0f) {
+    if (fabs(ray->direction.z) <= 1e-6f) {
         tminz = -INFINITY;
         tmaxz = INFINITY;
     } else {
@@ -94,7 +91,7 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
 
     //If no intersection
     if(t_close > t_far || t_far < 0.0f){
-         return (Vec3){NAN, NAN, NAN};
+         return VEC_NULL;
     }
 
     if (t_close < 0.0f)
@@ -107,17 +104,43 @@ Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
 
 }
 
+Vec3 ray_plane_intersection(const Ray* r, struct InfPlane* plane) {
+    float t = 0.f;
+    switch (plane->axis) {
+        case PLANE_X: {
+            if (fabs(r->direction.x) < 1e-6f) return VEC_NULL;
+            t = (plane->pos.x - r->origin.x) / r->direction.x;
+            return t > 0.f ?
+                vec3_add(r->origin, vec3_mul(r->direction, t)) : VEC_NULL;
+        }
+        case PLANE_Y: {
+            if (fabs(r->direction.y) < 1e-6f) return VEC_NULL;
+            t = (plane->pos.y - r->origin.y) / r->direction.y;
+            return t > 0.f ?
+                vec3_add(r->origin, vec3_mul(r->direction, t)) : VEC_NULL;
+        }
+        case PLANE_Z: {
+            if (fabs(r->direction.z) < 1e-6f) return VEC_NULL;
+            t = (plane->pos.z - r->origin.z) / r->direction.z;
+            return t > 0.f ?
+                vec3_add(r->origin, vec3_mul(r->direction, t)) : VEC_NULL;
+        }
+        default: return VEC_NULL;
+    }
+}
+
 Vec3 get_intersection(const Ray *r, const size_t o, const struct Scene *s) {
-    Vec3 intersection;
-
-    if (s->shapetypes[o] == ST_SPHERE)
-        intersection = ray_sphere_intersection(r, &s->shapes[o].sphere);
-    else if (s->shapetypes[o] == ST_BOX)
-        intersection = ray_box_intersection(r, &s->shapes[o].box);
-    else
-        intersection = (Vec3){NAN, NAN, NAN};
-
-    return intersection;
+    switch (s->shapetypes[o]) {
+        case ST_SPHERE:
+            return ray_sphere_intersection(r, &s->shapes[o].sphere);
+        case ST_BOX:
+            return ray_box_intersection(r, &s->shapes[o].box);
+        case ST_PLANE:
+            return ray_plane_intersection(r, &s->shapes[o].plane);
+        case ST_NONE:
+        default:
+            return VEC_NULL;
+    }
 }
 
 Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float* distance) {
@@ -125,8 +148,8 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float
     // Initialize the result
     Collision result = {
         .object_index = -1,
-        .point = {NAN, NAN, NAN},
-        .normal = {NAN, NAN, NAN}
+        .point = VEC_NULL,
+        .normal = VEC_NULL
     };
 
     if (distance) *distance = INFINITY;
@@ -158,7 +181,7 @@ Collision first_scene_collision(const Ray *ray, const struct Scene *scene, float
             t_min = t;
             result.object_index = i;
             result.point = intersection;
-            result.normal = get_normal(intersection, scene->shapes[i], scene->shapetypes[i]);
+            result.normal = get_normal(intersection, ray, scene->shapes[i], scene->shapetypes[i]);
         }
         if(distance) *distance=t;
     }

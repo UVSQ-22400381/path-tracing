@@ -3,12 +3,15 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include "ray.h"
 #include "vec3.h"
 #include "material.h"
 
 enum shapetype {
+    ST_NONE,
     ST_SPHERE,
     ST_BOX,
+    ST_PLANE,
 };
 
 struct AABBox {
@@ -20,9 +23,21 @@ struct Sphere {
     float radius;
 };
 
+enum plane_axis {
+    PLANE_X,
+    PLANE_Y,
+    PLANE_Z,
+};
+
+struct InfPlane {
+    Vec3 pos;
+    int axis;
+};
+
 union Shape {
     struct AABBox box;
     struct Sphere sphere;
+    struct InfPlane plane;
 };
 
 struct Color {
@@ -40,6 +55,6 @@ struct Scene {
 struct Scene load_scene_file(char* path);
 void free_scene(struct Scene* s);
 
-Vec3 get_normal(Vec3 pos, union Shape o, int s);
+Vec3 get_normal(Vec3 pos, const Ray* ray, union Shape o, int s);
 
 #endif

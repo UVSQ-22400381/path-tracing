@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "config.h"
+#include "str_utils.h"
 
 #define CONFIG_FILE "config.ini"
 
@@ -28,30 +29,6 @@ static RenderConfig default_config(void) {
     .max_depth = 4,
     .gamma    = 1.0f,
   };
-}
-
-Vec3 parse_vec(const char *str) {
-  if (!str)
-    return (Vec3){NAN, NAN, NAN};
-  Vec3 v = {0.f, 0.f, 0.f};
-  int n = sscanf(str, "%f/%f/%f", &v.x, &v.y, &v.z);
-
-  return (n != 3) ? (Vec3){NAN, NAN, NAN} : v;
-}
-
-float parse_num(const char *str) {
-  if (!str) return NAN;
-  char *end;
-  float f = strtof(str, &end);
-
-  return end != str ? f : NAN;
-}
-
-size_t parse_int(const char *str) {
-  if (!str) return 0;
-  size_t x = strtoull(str, NULL, 10);
-
-  return x;
 }
 
 int match_field(char *field) {
@@ -86,61 +63,71 @@ void assign_config_value(RenderConfig *rc, char *line) {
       return;
 
     case RCF_CAMPOS: {
-      const Vec3 v = parse_vec(remaining);
-      if (isnormal(v.x) && isnormal(v.y) && isnormal(v.z))
+      Vec3 v;
+      int err = parse_vec(&v, remaining);
+      if (err || (isnormal(v.x) && isnormal(v.y) && isnormal(v.z)))
         rc->cam_pos = v;
       break;
     }
 
     case RCF_TARGET: {
-      const Vec3 v = parse_vec(remaining);
-      if (isnormal(v.x) && isnormal(v.y) && isnormal(v.z))
+      Vec3 v;
+      int err = parse_vec(&v, remaining);
+      if (err || (isnormal(v.x) && isnormal(v.y) && isnormal(v.z)))
         rc->target = v;
       break;
     }
 
     case RCF_FOV: {
-      const float x = parse_num(remaining);
+      float x;
+      parse_float(&x, remaining);
       if (isnormal(x)) rc->fov = x; 
       break;
     }
 
     case RCF_HEIGHT: {
-      const size_t x = parse_int(remaining);
+      size_t x;
+      parse_long(&x, remaining);
       if (x > 0) rc->height = x; 
       break;
     }
 
     case RCF_WIDTH: {
-      const size_t x = parse_int(remaining);
+      size_t x;
+      parse_long(&x, remaining);
       if (x > 0) rc->width = x; 
       break;
     }
 
     case RCF_SPP: {
-      const size_t x = parse_int(remaining);
+      size_t x;
+      parse_long(&x, remaining);
       if (x > 0) rc->spp = x;
       break;
     }
 
     case RCF_DEPTH: {
-      const size_t x = parse_int(remaining);
+      size_t x;
+      parse_long(&x, remaining);
       if (x > 0) rc->max_depth = x;
       break;
     }
     
     case RCF_GAMMA: {
-      const float x = parse_num(remaining);
+      float x;
+      parse_float(&x, remaining);
       if (x != 0.0) rc->gamma = x;
       break;
     }
   }
 }
 
-RenderConfig init_config(void) {
+RenderConfig init_config(char* path) {
   RenderConfig conf = default_config();
 
-  FILE *f = fopen("./"CONFIG_FILE, "r");
+  FILE *f = NULL;
+  if (path) f = fopen(path, "r");
+  if (!f) f = fopen("./"CONFIG_FILE, "r");
   if (!f) {
     fprintf(stderr, "config file not found, using default configuration\n");
     return conf;

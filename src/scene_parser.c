@@ -4,6 +4,7 @@
 #include "../include/scene.h"
 #include "logger.h"
 #include "vec3.h"
+#include "str_utils.h"
 
 struct TempScene {
     size_t n;
@@ -81,16 +82,6 @@ void free_temp(struct TempScene* tsc) {
     tsc->n = 0;
 }
 
-int parse_float(float* x, char* str) {
-    return sscanf(str, "%f", x) == 1 ? 0 : -1;
-}
-
-int parse_vec_obj(Vec3* vec, char* str) {
-    return sscanf(str, "%f/%f/%f",
-        &vec->x, &vec->y, &vec->z
-    ) == 3 ? 0 : -1;
-}
-
 int parse_color(struct Color* c, const char* str) {
     unsigned int hex;
     if (sscanf(str, "%x", &hex) != 1) {
@@ -109,7 +100,7 @@ int parse_material(Material* m, char* color, char* emit) {
     int err = 0;
 
     err |= parse_color(&c, color);
-    err |= parse_vec_obj(&emittance, emit);
+    err |= parse_vec(&emittance, emit);
 
     if (err) return -1;
 
@@ -126,7 +117,7 @@ int parse_sphere(struct TempScene* tsc, char** args, int argc) {
     LOG("obj[%zu] :: argc OK\n", tsc->len);
     int err = 0;
     struct Sphere* sphere = &tsc->shapes[tsc->len].sphere;
-    err |= parse_vec_obj(&sphere->center, args[0]);
+    err |= parse_vec(&sphere->center, args[0]);
     err |= parse_float(&sphere->radius, args[1]);
     err |= parse_material(&tsc->materials[tsc->len], args[2], args[3]);
     // kept for retro-compatibility
@@ -141,8 +132,23 @@ int parse_aabb(struct TempScene* tsc, char** args, int argc) {
     LOG("obj[%zu] :: argc OK\n", tsc->len);
     int err = 0;
     struct AABBox* box = &tsc->shapes[tsc->len].box;
-    err |= parse_vec_obj(&box->low, args[0]);
-    err |= parse_vec_obj(&box->high, args[1]);
+    err |= parse_vec(&box->low, args[0]);
+    err |= parse_vec(&box->high, args[1]);
+    err |= parse_material(&tsc->materials[tsc->len], args[2], args[3]);
+    // kept for retro-compatibility
+    err |= parse_color(&tsc->colors[tsc->len], args[2]);
+
+    return err;
+}
+
+int parse_plane(struct TempScene* tsc, char** args, int argc) {
+    LOG("obj[%zu] :: Plane, argc = %d\n", tsc->len, argc);
+    if (argc < 4) return -1;
+    LOG("obj[%zu] :: argc OK\n", tsc->len);
+    int err = 0;
+    struct InfPlane* plane = &tsc->shapes[tsc->len].plane;
+    err |= parse_vec(&plane->pos, args[0]);
+    err |= parse_int(&plane->axis, args[1]);
     err |= parse_material(&tsc->materials[tsc->len], args[2], args[3]);
     // kept for retro-compatibility
     err |= parse_color(&tsc->colors[tsc->len], args[2]);
@@ -202,6 +208,14 @@ int add_obj(struct TempScene* tsc, char* obj) {
         ok = parse_aabb(tsc, args+1, argc-1);
         if (ok == 0) {
             tsc->shapetypes[tsc->len] = ST_BOX;
+            ++tsc->len;
+        }
+    }
+
+    else if (args[0][0] == 'P') {
+        ok = parse_plane(tsc, args+1, argc-1);
+        if (ok == 0) {
+            tsc->shapetypes[tsc->len] = ST_PLANE;
             ++tsc->len;
         }
     }

@@ -2,7 +2,7 @@
 #include "config.h"
 
 void test_config_load(void) {
-	RenderConfig rc = init_config();
+	RenderConfig rc = init_config(NULL);
 
 	TEST_ASSERT_EQUAL_FLOAT(1.0f, rc.cam_pos.x);
 	TEST_ASSERT_EQUAL_FLOAT(2.5f, rc.cam_pos.y);

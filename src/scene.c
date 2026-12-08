@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "defs.h"
+#include "ray.h"
 #include "scene.h"
 
 void free_scene(struct Scene* s) {
@@ -43,12 +44,30 @@ static Vec3 normal_from_box(Vec3 pos, struct AABBox o) {
     return (Vec3){NAN, NAN, NAN};
 }
 
-Vec3 get_normal(Vec3 pos, union Shape o, int s) {
+static Vec3 normal_from_plane(const Ray* r, struct InfPlane o) {
+    switch (o.axis) {
+        case PLANE_X: {
+            return (Vec3){r->origin.x > o.pos.x ? 1.0 : -1.0, 0.0, 0.0};
+        }
+        case PLANE_Y: {
+            return (Vec3){0.0, r->origin.y > o.pos.y ? 1.0 : -1.0, 0.0};
+        }
+        case PLANE_Z: {
+            return (Vec3){0.0, 0.0, r->origin.z > o.pos.z ? 1.0 : -1.0};
+        }
+        default: return (Vec3){NAN, NAN, NAN};
+    }
+}
+
+Vec3 get_normal(Vec3 pos, const Ray* ray, union Shape o, int s) {
     switch(s) {
         case ST_SPHERE:
             return normal_from_sphere(pos, o.sphere);
         case ST_BOX:
             return normal_from_box(pos, o.box);
+        case ST_PLANE:
+            return normal_from_plane(ray, o.plane);
+        case ST_NONE:
         default:
             return (Vec3){NAN, NAN, NAN};
     }

@@ -16,6 +16,6 @@ struct RenderConfig {
 };
 typedef struct RenderConfig RenderConfig;
 
-RenderConfig init_config(void);
+RenderConfig init_config(char* path);
 
 #endif
