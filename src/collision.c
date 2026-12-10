@@ -31,75 +31,44 @@ Vec3 ray_sphere_intersection(const Ray *ray, const struct Sphere *sphere) {
     return vec3_add(ray->origin, vec3_mul(ray->direction, t));
 }
 
-
-
+// TODO:
+// Optimize this function. Remove the divisions and turn them into
+// multiplications to inverse.
 Vec3 ray_box_intersection(const Ray *ray, const struct AABBox *box) {
-    float tminx, tmaxx;
-    float tminy, tmaxy;
-    float tminz, tmaxz;
+    float t1, t2, tmin = -INFINITY, tmax = INFINITY;
+    const Vec3 inv = {
+        1.f / ray->direction.x,
+        1.f / ray->direction.y,
+        1.f / ray->direction.z,
+    };
 
-    float t_close, t_far;
-    float tmp = 0.f;
-
-    //Axe x
-    if (fabs(ray->direction.x) <= 1e-6f) {
-        tminx = -INFINITY;
-        tmaxx = INFINITY;
-    } else {
-        tminx = (box->low.x - ray->origin.x) / ray->direction.x;
-        tmaxx = (box->high.x - ray->origin.x) / ray->direction.x;
-        if(tminx > tmaxx) {
-            tmp   = tminx;
-            tminx = tmaxx;
-            tmaxx = tmp;
-            }
-        }
-    
-    // Axe y
-    if (fabs(ray->direction.y) <= 1e-6f) {
-        tminy = -INFINITY;
-        tmaxy = INFINITY;
-    } else {
-        tminy = (box->low.y - ray->origin.y) / ray->direction.y;
-        tmaxy = (box->high.y - ray->origin.y) / ray->direction.y;
-
-        if (tminy > tmaxy) {
-            tmp = tminy;
-            tminy = tmaxy;
-            tmaxy = tmp;
-        }
+    if (fabs(ray->direction.x) > 1e-6) {
+        t1 = (box->low.x - ray->origin.x) * inv.x;
+        t2 = (box->high.x - ray->origin.x) * inv.x;
+        tmin = fmaxf(tmin, fminf(t1, t2));
+        tmax = fminf(tmax, fmaxf(t1, t2));
     }
 
-    //Axe z
-    if (fabs(ray->direction.z) <= 1e-6f) {
-        tminz = -INFINITY;
-        tmaxz = INFINITY;
-    } else {
-        tminz = (box->low.z - ray->origin.z) / ray->direction.z;
-        tmaxz = (box->high.z - ray->origin.z) / ray->direction.z;
+    if (fabs(ray->direction.y) > 1e-6) {
+        t1 = (box->low.y - ray->origin.y) * inv.y;
+        t2 = (box->high.y - ray->origin.y) * inv.y;
+        tmin = fmaxf(tmin, fminf(t1, t2));
+        tmax = fminf(tmax, fmaxf(t1, t2));
+}
 
-        if (tminz > tmaxz) {
-            tmp = tminz;
-            tminz = tmaxz;
-            tmaxz = tmp;
-        }
+    if (fabs(ray->direction.z) > 1e-6) {
+        t1 = (box->low.z - ray->origin.z) * inv.z;
+        t2 = (box->high.z - ray->origin.z) * inv.z;
+        tmin = fmaxf(tmin, fminf(t1, t2));
+        tmax = fminf(tmax, fmaxf(t1, t2));
     }
 
-    //Inetersection
-    t_close = fmaxf(tminx, fmaxf(tminy, tminz));
-    t_far = fminf(tmaxx,fminf(tmaxy,tmaxz));
-
-    //If no intersection
-    if(t_close > t_far || t_far < 0.0f){
-         return VEC_NULL;
-    }
-
-    if (t_close < 0.0f)
-         t_close=t_far;
+    if (tmax < fmaxf(tmin, 0.f))
+        return VEC_NULL;
 
     return vec3_add(
         ray->origin,
-        vec3_mul(ray->direction, t_close)
+        vec3_mul(ray->direction, tmin >= 0.f ? tmin : tmax)
     );
 
 }
