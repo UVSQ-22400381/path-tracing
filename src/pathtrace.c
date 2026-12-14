@@ -54,7 +54,7 @@ Vec3 trace_path(Vec3 e, Vec3 r, const struct Scene *S, int d, int dmax){
     if(d==dmax)
         return BLACK;
 
-    float distance = 0.f;
+    float distance = INFINITY;
     const Ray ray={e, r};
     const Collision hit=first_scene_collision(&ray, S, &distance);
     if(isinf(distance))

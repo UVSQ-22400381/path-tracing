@@ -2,6 +2,7 @@
 #include "scene.h"
 #include "config.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 int main(int argc, char **argv) {
     if (argc < 2) {
@@ -9,6 +10,8 @@ int main(int argc, char **argv) {
         exit(1);
     }
 
+    // tmp seed
+    srand(123456789);
     RenderConfig rc = init_config(argc > 2 ? argv[2] : NULL);
     struct Scene s = load_scene_file(argv[1]);
     struct Image img;

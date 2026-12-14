@@ -8,8 +8,8 @@ enable_testing()
 
 set(COMMON_COMPILE_FLAGS
     $<$<CONFIG:Debug>:-Wall -Wextra -g>
-    $<$<CONFIG:RelWithDebInfo>:-Wall -Wextra -g -O3 -DNDEBUG>
-    $<$<CONFIG:Release>:-Wall -Wextra -O3 -DNDEBUG>
+    $<$<CONFIG:RelWithDebInfo>:-Wall -Wextra -g -march=native -O3 -DNDEBUG>
+    $<$<CONFIG:Release>:-Wall -Wextra -march=native -O3 -DNDEBUG>
 )
 
 #== TEST SETUP ==#
